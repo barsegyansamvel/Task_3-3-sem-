@@ -14,7 +14,7 @@ public:
     
     Matrix();
     
-    Matrix(std::size_t rows, std::size_t columns, const T& value = T{});
+    Matrix(const std::size_t rows, const std::size_t columns, const T& value = T{});
     
     Matrix(const Matrix& other);
     
@@ -29,17 +29,17 @@ public:
     Matrix& operator>>(std::vector<T>& row);
 
     
-    T& operator[](std::size_t index);
-    const T& operator[](std::size_t index) const;
+    T& operator[](const std::size_t index);
+    const T& operator[](const std::size_t index) const;
     
-    T& operator()(std::size_t row, std::size_t column);
-    const T& operator()(std::size_t row, std::size_t column) const;
+    T& operator()(const std::size_t row, const std::size_t column);
+    const T& operator()(const std::size_t row, const std::size_t column) const;
 
     std::size_t rows() const noexcept;
     std::size_t columns() const noexcept;
     std::size_t size() const noexcept;
     
-    void fill(Generator& generator);
+    void fill(const Generator& generator);
     
     std::string toString() const;
 
