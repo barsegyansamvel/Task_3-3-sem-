@@ -12,6 +12,10 @@ template <typename T>
 Matrix<T>::Matrix() = default;
 
 template <typename T>
+Matrix<T>::Matrix(const std::size_t rows, const std::size_t columns)
+    : Matrix{rows, columns, T{}} {}
+
+template <typename T>
 Matrix<T>::Matrix(const std::size_t rows, const std::size_t columns, const T& value)
     : rows_{rows}, columns_{columns} {
     if (columns != 0 && rows > std::numeric_limits<std::size_t>::max() / columns) {
@@ -115,7 +119,7 @@ template <typename T>
 std::size_t Matrix<T>::size() const noexcept { return data_.size(); }
 
 template <typename T>
-void Matrix<T>::fill(Generator& generator) {
+void Matrix<T>::fill(const Generator& generator) {
     for (T& element : data_) {
         element = static_cast<T>(generator.generate());
     }
