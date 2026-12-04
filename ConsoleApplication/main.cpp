@@ -21,7 +21,22 @@
 
 namespace {
 
-int readInt(const char* prompt) {
+enum class FillMode : int {
+    Keyboard = 1,
+    Random = 2,
+    Zero = 3,
+    Constant = 4
+};
+
+enum class TaskMode : int {
+    ReplaceMinimum = 1,
+    DeleteColumns = 2
+};
+
+int readInt(const char* const prompt) {
+    if (prompt == nullptr) {
+        throw std::invalid_argument("Текст приглашения не задан");
+    }
     std::cout << prompt;
     int value = 0;
     if (!(std::cin >> value)) {
@@ -30,7 +45,10 @@ int readInt(const char* prompt) {
     return value;
 }
 
-std::size_t readDimension(const char* prompt) {
+std::size_t readDimension(const char* const prompt) {
+    if (prompt == nullptr) {
+        throw std::invalid_argument("Текст приглашения не задан");
+    }
     const int value = readInt(prompt);
     if (value <= 0) {
         throw std::invalid_argument("Размеры матрицы должны быть положительными");
@@ -51,24 +69,22 @@ int main() {
             throw std::length_error("Слишком большая матрица");
         }
 
-        const int fill_choice = readInt(
-            "Заполнение (1 — вручную, 2 — случайно, 3 — нулями, "
-            "4 — константой): ");
+        const FillMode fill_choice = static_cast<FillMode>(readInt("1/2/3/4: "));
         std::unique_ptr<miit::algebra::Generator> generator{};
         switch (fill_choice) {
-        case 1:
+        case FillMode::Keyboard:
             generator = std::make_unique<miit::algebra::IStreamGenerator>(std::cin);
             break;
-        case 2: {
+        case FillMode::Random: {
             const int min = readInt("Минимум: ");
             const int max = readInt("Максимум: ");
             generator = std::make_unique<miit::algebra::RandomGenerator>(min, max);
             break;
         }
-        case 3:
+        case FillMode::Zero:
             generator = std::make_unique<miit::algebra::ZeroGenerator>();
             break;
-        case 4: {
+        case FillMode::Constant: {
             const int value = readInt("Значение: ");
             generator = std::make_unique<miit::algebra::ConstantGenerator>(value);
             break;
@@ -76,23 +92,27 @@ int main() {
         default:
             throw std::invalid_argument("Неизвестный способ заполнения");
         }
+        if (!generator) {
+            throw std::runtime_error("Генератор не создан");
+        }
 
-        const int task_choice = readInt(
-            "Задание (1 — заменить первый минимум по модулю в каждом "
-            "столбце; 2 — удалить столбцы, где первый элемент больше последнего): ");
-        if (fill_choice == 1) {
+        const TaskMode task_choice = static_cast<TaskMode>(readInt("1/2: "));
+        if (fill_choice == FillMode::Keyboard) {
             std::cout << "Введите " << rows * columns << " элементов по строкам:\n";
         }
         std::unique_ptr<miit::algebra::Exercise> exercise{};
         switch (task_choice) {
-        case 1:
+        case TaskMode::ReplaceMinimum:
             exercise = std::make_unique<miit::algebra::Task1>(rows, columns, *generator);
             break;
-        case 2:
+        case TaskMode::DeleteColumns:
             exercise = std::make_unique<miit::algebra::Task2>(rows, columns, *generator);
             break;
         default:
             throw std::invalid_argument("Неизвестное задание");
+        }
+        if (!exercise) {
+            throw std::runtime_error("Задание не создано");
         }
 
         std::cout << "Исходная матрица:\n" << exercise->matrix().toString() << '\n';
