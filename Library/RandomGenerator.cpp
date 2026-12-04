@@ -11,7 +11,7 @@ RandomGenerator::RandomGenerator(const int min, const int max) {
     distribution_ = std::uniform_int_distribution<int>{min, max};
 }
 
-int RandomGenerator::generate() {
+int RandomGenerator::generate() const {
     return distribution_(engine_);
 }
 
