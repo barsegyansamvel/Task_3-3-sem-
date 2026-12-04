@@ -3,7 +3,7 @@
 namespace miit::algebra {
 
 Exercise::Exercise(const std::size_t rows, const std::size_t columns,
-                   Generator& generator)
+                   const Generator& generator)
     : matrix_{rows, columns}, generator_{generator} {
     matrix_.fill(generator_);
 }
