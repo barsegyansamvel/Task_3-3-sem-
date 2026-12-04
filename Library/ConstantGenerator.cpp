@@ -4,6 +4,6 @@ namespace miit::algebra {
 
 ConstantGenerator::ConstantGenerator(const int value) : value_{value} {}
 
-int ConstantGenerator::generate() { return value_; }
+int ConstantGenerator::generate() const { return value_; }
 
 }
