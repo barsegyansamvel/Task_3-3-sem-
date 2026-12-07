@@ -5,6 +5,10 @@
 
 namespace miit::algebra {
 
+Task1::Task1(const std::size_t rows, const std::size_t columns,
+             const Generator& generator)
+    : Exercise{rows, columns, generator} {}
+
 void Task1::solve() {
     for (std::size_t column = 0; column < matrix_.columns(); ++column) {
         if (matrix_.rows() == 0) {

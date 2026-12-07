@@ -4,9 +4,14 @@
 
 namespace miit::algebra {
 
+/** @brief Генератор для заполнения матрицы нулями. */
 class ZeroGenerator final : public Generator {
 public:
-    int generate() override;
+    /**
+     * @brief Выдаёт ноль.
+     * @return 0.
+     */
+    int generate() const override;
 };
 
 }

@@ -21,6 +21,7 @@
 
 namespace {
 
+/** @brief Способ заполнения матрицы, выбранный пользователем. */
 enum class FillMode : int {
     Keyboard = 1,
     Random = 2,
@@ -28,11 +29,19 @@ enum class FillMode : int {
     Constant = 4
 };
 
+/** @brief Алгоритм обработки матрицы, выбранный пользователем. */
 enum class TaskMode : int {
     ReplaceMinimum = 1,
     DeleteColumns = 2
 };
 
+/**
+ * @brief Запрашивает целое число в консоли.
+ * @param prompt Ненулевая строка приглашения; nullptr запрещён.
+ * @return Введённое целое число.
+ * @throws std::invalid_argument Если prompt равен nullptr.
+ * @throws std::runtime_error Если ввод не является целым числом.
+ */
 int readInt(const char* const prompt) {
     if (prompt == nullptr) {
         throw std::invalid_argument("Текст приглашения не задан");
@@ -45,6 +54,13 @@ int readInt(const char* const prompt) {
     return value;
 }
 
+/**
+ * @brief Запрашивает положительный размер матрицы.
+ * @param prompt Ненулевая строка приглашения; nullptr запрещён.
+ * @return Положительное число строк или столбцов.
+ * @throws std::invalid_argument Если prompt равен nullptr или размер неположителен.
+ * @throws std::runtime_error Если ввод не является целым числом.
+ */
 std::size_t readDimension(const char* const prompt) {
     if (prompt == nullptr) {
         throw std::invalid_argument("Текст приглашения не задан");
@@ -58,6 +74,10 @@ std::size_t readDimension(const char* const prompt) {
 
 }
 
+/**
+ * @brief Создаёт матрицу, выполняет выбранную задачу и выводит результат.
+ * @return 0 при успехе, 1 при ошибке.
+ */
 int main() {
 #ifdef _WIN32
     SetConsoleOutputCP(CP_UTF8);

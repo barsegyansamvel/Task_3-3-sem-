@@ -7,9 +7,15 @@ namespace miit::algebra {
 /** @brief При каждом вызове возвращает одно заданное число. */
 class ConstantGenerator final : public Generator {
 public:
-    /** @brief Сохраняет значение для заполнения матрицы. */
+    /**
+     * @brief Сохраняет значение для заполнения матрицы.
+     * @param value Возвращаемое число.
+     */
     explicit ConstantGenerator(const int value);
-    /** @brief Возвращает сохранённое значение. */
+    /**
+     * @brief Выдаёт сохранённое число.
+     * @return Значение, переданное конструктору.
+     */
     int generate() const override;
 
 private:

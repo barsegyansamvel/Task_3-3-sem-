@@ -74,14 +74,14 @@ TEST(MatrixTests, ShiftOperatorsAddAndRemoveRows) {
 
 TEST(GeneratorTests, FourWaysToFill) {
     Matrix<int> matrix{2, 2};
-    ZeroGenerator zero{};
-    ConstantGenerator constant{13};
+    const ZeroGenerator zero{};
+    const ConstantGenerator constant{13};
     matrix.fill(constant);
     EXPECT_EQ(matrix.toString(), "13 13\n13 13");
     matrix.fill(zero);
     EXPECT_EQ(matrix.toString(), "0 0\n0 0");
 
-    RandomGenerator random{-2, 3};
+    const RandomGenerator random{-2, 3};
     for (int i = 0; i < 100; ++i) {
         const int value = random.generate();
         EXPECT_GE(value, -2);
@@ -90,14 +90,14 @@ TEST(GeneratorTests, FourWaysToFill) {
     EXPECT_THROW(RandomGenerator(3, 2), std::invalid_argument);
 
     std::istringstream input{"5 -7 2 0"};
-    IStreamGenerator keyboard{input};
+    const IStreamGenerator keyboard{input};
     matrix.fill(keyboard);
     EXPECT_EQ(matrix.toString(), "5 -7\n2 0");
 }
 
 TEST(ExerciseTests, Task1ReplacesFirstMinimumByAbsoluteValue) {
     std::istringstream input{"-3 5 -2 -1 -5 -4 1 7 6"};
-    IStreamGenerator generator{input};
+    const IStreamGenerator generator{input};
     Task1 task{3, 3, generator};
     task.solve();
     EXPECT_EQ(task.matrix().toString(), "-3 0 0\n0 -5 -4\n1 7 6");
@@ -105,7 +105,7 @@ TEST(ExerciseTests, Task1ReplacesFirstMinimumByAbsoluteValue) {
 
 TEST(ExerciseTests, Task1HandlesSmallestInt) {
     std::istringstream input{std::to_string(INT_MIN) + " -1"};
-    IStreamGenerator generator{input};
+    const IStreamGenerator generator{input};
     Task1 task{2, 1, generator};
     task.solve();
     EXPECT_EQ(task.matrix()(0, 0), INT_MIN);
@@ -114,7 +114,7 @@ TEST(ExerciseTests, Task1HandlesSmallestInt) {
 
 TEST(ExerciseTests, Task2RemovesColumnsAndKeepsOrder) {
     std::istringstream input{"5 1 2 7 8 9 3 4 2"};
-    IStreamGenerator generator{input};
+    const IStreamGenerator generator{input};
     Task2 task{3, 3, generator};
     task.solve();
     EXPECT_EQ(task.matrix().columns(), 2U);
@@ -123,7 +123,7 @@ TEST(ExerciseTests, Task2RemovesColumnsAndKeepsOrder) {
 
 TEST(ExerciseTests, Task2CanRemoveEveryColumn) {
     std::istringstream input{"3 4 1 2"};
-    IStreamGenerator generator{input};
+    const IStreamGenerator generator{input};
     Task2 task{2, 2, generator};
     task.solve();
     EXPECT_EQ(task.matrix().rows(), 2U);

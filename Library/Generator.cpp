@@ -2,6 +2,7 @@
 
 namespace miit::algebra {
 
-Generator::~Generator() = default;
+Generator::Generator() = default;
 
 }
+

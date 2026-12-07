@@ -9,9 +9,17 @@ namespace miit::algebra {
 /** @brief Генератор случайных целых чисел из включительного диапазона. */
 class RandomGenerator final : public Generator {
 public:
-    /** @throws std::invalid_argument Если min больше max. */
+    /**
+     * @brief Создаёт генератор с включительными границами диапазона.
+     * @param min Наименьшее возможное число.
+     * @param max Наибольшее возможное число.
+     * @throws std::invalid_argument Если min больше max.
+     */
     RandomGenerator(const int min, const int max);
-    /** @brief Возвращает очередное случайное число. */
+    /**
+     * @brief Выдаёт очередное случайное число.
+     * @return Число от min до max включительно.
+     */
     int generate() const override;
 
 private:
