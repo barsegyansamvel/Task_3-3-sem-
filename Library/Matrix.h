@@ -135,7 +135,7 @@ public:
 private:
     std::size_t rows_ = 0;
     std::size_t columns_ = 0;
-    std::vector<T> data_{};
+    std::vector<std::vector<T>> data_{};
 };
 
 }

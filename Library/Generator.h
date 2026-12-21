@@ -12,10 +12,6 @@ public:
      * @return Следующее целое число.
      */
     virtual int generate() const = 0;
-
-protected:
-    /** @brief Конструирует базовую часть объекта-наследника. */
-    Generator();
 };
 
 }

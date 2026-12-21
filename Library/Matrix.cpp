@@ -21,7 +21,9 @@ Matrix<T>::Matrix(const std::size_t rows, const std::size_t columns, const T& va
     if (columns != 0 && rows > std::numeric_limits<std::size_t>::max() / columns) {
         throw std::length_error("Matrix dimensions are too large");
     }
-    data_.assign(rows * columns, value);
+    if (rows != 0) {
+        data_.assign(rows, std::vector<T>(columns, value));
+    }
 }
 
 template <typename T>
@@ -62,10 +64,10 @@ Matrix<T>& Matrix<T>::operator<<(const std::vector<T>& row) {
     if (row.size() != new_columns) {
         throw std::invalid_argument("Row width does not match matrix width");
     }
-    if (rows_ == std::numeric_limits<std::size_t>::max()) {
+    if (new_columns != 0 && rows_ >= std::numeric_limits<std::size_t>::max() / new_columns) {
         throw std::length_error("Too many matrix rows");
     }
-    data_.insert(data_.end(), row.begin(), row.end());
+    data_.push_back(row);
     columns_ = new_columns;
     ++rows_;
     return *this;
@@ -76,21 +78,26 @@ Matrix<T>& Matrix<T>::operator>>(std::vector<T>& row) {
     if (rows_ == 0) {
         throw std::out_of_range("Matrix has no rows");
     }
-    std::vector<T> removed{data_.end() - columns_, data_.end()};
-    row = std::move(removed);
-    data_.resize(data_.size() - columns_);
+    row = std::move(data_.back());
+    data_.pop_back();
     --rows_;
     return *this;
 }
 
 template <typename T>
 T& Matrix<T>::operator[](const std::size_t index) {
-    return data_.at(index);
+    if (index >= size()) {
+        throw std::out_of_range("Matrix index is out of range");
+    }
+    return data_[index / columns_][index % columns_];
 }
 
 template <typename T>
 const T& Matrix<T>::operator[](const std::size_t index) const {
-    return data_.at(index);
+    if (index >= size()) {
+        throw std::out_of_range("Matrix index is out of range");
+    }
+    return data_[index / columns_][index % columns_];
 }
 
 template <typename T>
@@ -98,7 +105,7 @@ T& Matrix<T>::operator()(const std::size_t row, const std::size_t column) {
     if (row >= rows_ || column >= columns_) {
         throw std::out_of_range("Matrix index is out of range");
     }
-    return data_[row * columns_ + column];
+    return data_[row][column];
 }
 
 template <typename T>
@@ -106,7 +113,7 @@ const T& Matrix<T>::operator()(const std::size_t row, const std::size_t column) 
     if (row >= rows_ || column >= columns_) {
         throw std::out_of_range("Matrix index is out of range");
     }
-    return data_[row * columns_ + column];
+    return data_[row][column];
 }
 
 template <typename T>
@@ -116,12 +123,14 @@ template <typename T>
 std::size_t Matrix<T>::columns() const noexcept { return columns_; }
 
 template <typename T>
-std::size_t Matrix<T>::size() const noexcept { return data_.size(); }
+std::size_t Matrix<T>::size() const noexcept { return rows_ * columns_; }
 
 template <typename T>
 void Matrix<T>::fill(const Generator& generator) {
-    for (T& element : data_) {
-        element = static_cast<T>(generator.generate());
+    for (auto& row : data_) {
+        for (T& element : row) {
+            element = static_cast<T>(generator.generate());
+        }
     }
 }
 

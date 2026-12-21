@@ -19,7 +19,7 @@ public:
     Exercise(const std::size_t rows, const std::size_t columns,
              const Generator& generator);
     /** @brief Удаляет объект задачи через указатель на базовый класс. */
-    virtual ~Exercise();
+    virtual ~Exercise() = default;
 
     /**
      * @brief Запрещает копирование, поскольку задача хранит ссылку на генератор.

@@ -72,6 +72,33 @@ std::size_t readDimension(const char* const prompt) {
     return static_cast<std::size_t>(value);
 }
 
+/** @brief Выбирает задачу, заполняет матрицу и выводит результат решения. */
+void runTask(const std::size_t rows, const std::size_t columns,
+             const miit::algebra::Generator& generator, const bool keyboard = false) {
+    const TaskMode task_choice = static_cast<TaskMode>(readInt("1/2: "));
+    if (keyboard) {
+        std::cout << "Введите " << rows * columns << " элементов по строкам:\n";
+    }
+    std::unique_ptr<miit::algebra::Exercise> exercise{};
+    switch (task_choice) {
+    case TaskMode::ReplaceMinimum:
+        exercise = std::make_unique<miit::algebra::Task1>(rows, columns, generator);
+        break;
+    case TaskMode::DeleteColumns:
+        exercise = std::make_unique<miit::algebra::Task2>(rows, columns, generator);
+        break;
+    default:
+        throw std::invalid_argument("Неизвестное задание");
+    }
+    std::cout << "Исходная матрица:\n" << exercise->matrix().toString() << '\n';
+    exercise->solve();
+    if (exercise->matrix().columns() == 0) {
+        std::cout << "Все столбцы удалены.\n";
+    } else {
+        std::cout << "Результат:\n" << exercise->matrix().toString() << '\n';
+    }
+}
+
 }
 
 /**
@@ -90,57 +117,32 @@ int main() {
         }
 
         const FillMode fill_choice = static_cast<FillMode>(readInt("1/2/3/4: "));
-        std::unique_ptr<miit::algebra::Generator> generator{};
         switch (fill_choice) {
-        case FillMode::Keyboard:
-            generator = std::make_unique<miit::algebra::IStreamGenerator>(std::cin);
+        case FillMode::Keyboard: {
+            const miit::algebra::IStreamGenerator generator{std::cin};
+            runTask(rows, columns, generator, true);
             break;
+        }
         case FillMode::Random: {
             const int min = readInt("Минимум: ");
             const int max = readInt("Максимум: ");
-            generator = std::make_unique<miit::algebra::RandomGenerator>(min, max);
+            const miit::algebra::RandomGenerator generator{min, max};
+            runTask(rows, columns, generator);
             break;
         }
-        case FillMode::Zero:
-            generator = std::make_unique<miit::algebra::ZeroGenerator>();
+        case FillMode::Zero: {
+            const miit::algebra::ZeroGenerator generator{};
+            runTask(rows, columns, generator);
             break;
+        }
         case FillMode::Constant: {
             const int value = readInt("Значение: ");
-            generator = std::make_unique<miit::algebra::ConstantGenerator>(value);
+            const miit::algebra::ConstantGenerator generator{value};
+            runTask(rows, columns, generator);
             break;
         }
         default:
             throw std::invalid_argument("Неизвестный способ заполнения");
-        }
-        if (!generator) {
-            throw std::runtime_error("Генератор не создан");
-        }
-
-        const TaskMode task_choice = static_cast<TaskMode>(readInt("1/2: "));
-        if (fill_choice == FillMode::Keyboard) {
-            std::cout << "Введите " << rows * columns << " элементов по строкам:\n";
-        }
-        std::unique_ptr<miit::algebra::Exercise> exercise{};
-        switch (task_choice) {
-        case TaskMode::ReplaceMinimum:
-            exercise = std::make_unique<miit::algebra::Task1>(rows, columns, *generator);
-            break;
-        case TaskMode::DeleteColumns:
-            exercise = std::make_unique<miit::algebra::Task2>(rows, columns, *generator);
-            break;
-        default:
-            throw std::invalid_argument("Неизвестное задание");
-        }
-        if (!exercise) {
-            throw std::runtime_error("Задание не создано");
-        }
-
-        std::cout << "Исходная матрица:\n" << exercise->matrix().toString() << '\n';
-        exercise->solve();
-        if (exercise->matrix().columns() == 0) {
-            std::cout << "Все столбцы удалены.\n";
-        } else {
-            std::cout << "Результат:\n" << exercise->matrix().toString() << '\n';
         }
         return 0;
     } catch (const std::exception& error) {
