@@ -6,6 +6,11 @@ namespace miit::construction {
 
 Team::Team(const std::string& foremanName, const std::vector<std::string>& workerNames)
     : foreman(foremanName), workers(workerNames) {
+    /**
+     * @brief Проверяет имя участника бригады.
+     * @param name Проверяемая строка.
+     * @return true, если строка пуста или содержит только пробельные символы.
+     */
     const auto blank = [](const std::string& name) {
         return name.find_first_not_of(" \t\r\n") == std::string::npos;
     };

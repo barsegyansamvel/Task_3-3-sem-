@@ -23,6 +23,11 @@ Company::Company(const std::map<int, Team>& teams, const std::vector<Job>& jobs)
 }
 
 std::size_t Company::countBusy() const noexcept {
+    /**
+     * @brief Проверяет, занимает ли работа бригаду.
+     * @param job Проверяемая работа.
+     * @return true, если работа ещё не завершена.
+     */
     return std::count_if(jobs_.begin(), jobs_.end(), [](const Job& job) {
         return !job.completed;
     });

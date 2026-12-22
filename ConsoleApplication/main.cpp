@@ -13,9 +13,15 @@
 using namespace miit::construction;
 
 namespace {
+/** @brief Пункты меню в порядке их нумерации, начиная с выхода. */
 enum class Action : int { Exit, Catalog, Teams, Current, CurrentByCustomer, Total };
 
-/** @brief Читает строку целиком, в том числе имя заказчика с пробелами. */
+/**
+ * @brief Считывает строку из консоли целиком.
+ * @param prompt Ненулевой указатель на текст приглашения.
+ * @return Введённая строка без символа перевода строки.
+ * @throws std::runtime_error Если прочитать строку не удалось.
+ */
 std::string readLine(const char* const prompt) {
     std::cout << prompt;
     std::string line{};
@@ -25,7 +31,13 @@ std::string readLine(const char* const prompt) {
     return line;
 }
 
-/** @brief Проверяет целое число и отсутствие лишних символов. */
+/**
+ * @brief Считывает одно целое неотрицательное число.
+ * @param prompt Ненулевой указатель на текст приглашения.
+ * @return Введённое число.
+ * @throws std::invalid_argument Если число отрицательно, не помещается в int или строка содержит посторонние символы.
+ * @throws std::runtime_error Если прочитать строку не удалось.
+ */
 int readInt(const char* const prompt) {
     std::istringstream input{readLine(prompt)};
     int value = 0;
@@ -36,6 +48,10 @@ int readInt(const char* const prompt) {
     return value;
 }
 
+/**
+ * @brief Выводит сумму в рублях с двумя цифрами после запятой.
+ * @param price Неотрицательная сумма в копейках.
+ */
 void printPrice(const long long price) {
     constexpr int kopecksPerRuble = 100;
     constexpr int digits = 2;
@@ -43,18 +59,35 @@ void printPrice(const long long price) {
               << price % kopecksPerRuble << " руб.\n";
 }
 
-/** @brief Выводит цену через виртуальный метод базового класса. */
+/**
+ * @brief Выводит название проекта и цену, вычисленную виртуальным методом getPrice().
+ * @param project Проект любого производного типа.
+ */
 void printProject(const Project& project) {
     std::cout << project.getName() << " — ";
     printPrice(project.getPrice());
 }
 
+/**
+ * @brief Выводит номер бригады, заказчика, состояние работы и сведения о проекте.
+ * @param job Сведения о строительной работе.
+ */
 void printJob(const Job& job) {
     std::cout << "Бригада " << job.teamId << " | " << job.customer
               << (job.completed ? " | Выполнено | " : " | В работе | ");
     printProject(*job.project);
 }
 
+/**
+ * @brief Выполняет один запрос пользователя и выводит результат.
+ * @param action Выбранный пункт меню с 1 по 5.
+ * @param company Компания, сведения о которой запрашивает пользователь.
+ * @param catalog Каталог строительных проектов.
+ * @throws std::invalid_argument Если выбран неизвестный пункт или некорректно введён номер бригады.
+ * @throws std::out_of_range Если указанной бригады нет.
+ * @throws std::overflow_error Если сумма выполненных работ не помещается в long long.
+ * @throws std::runtime_error Если прочитать строку не удалось.
+ */
 void execute(const Action action, const Company& company, const std::vector<ProjectPtr>& catalog) {
     switch (action) {
         case Action::Catalog:
@@ -94,6 +127,10 @@ void execute(const Action action, const Company& company, const std::vector<Proj
 }
 }
 
+/**
+ * @brief Создаёт каталог и компанию, демонстрирует полиморфный обход и запускает меню.
+ * @return Ноль при штатном завершении программы.
+ */
 int main() {
 #ifdef _WIN32
     SetConsoleCP(CP_UTF8);
